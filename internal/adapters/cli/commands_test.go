@@ -150,3 +150,62 @@ func TestRunCreateProjectDuplicate(t *testing.T) {
 		t.Error("expected no other use case to be invoked")
 	}
 }
+
+func TestRunGetProjectNoFlags(t *testing.T) {
+	cp := &mockCreateProject{}
+	gp := &mockGetProject{}
+	app, out := newTestCLI(cp, gp)
+
+	code := app.Run([]string{"get-project"})
+	if code != cli.USER_ERROR {
+		t.Errorf("expected exit code 2 for usage error, got %d", code)
+	}
+	if out.Len() == 0 {
+		t.Error("expected missing flags text to be written, got empty output")
+	}
+	if cp.calls != 0 || gp.calls != 0 {
+		t.Error("expected no use case to be invoked when no flags given")
+	}
+}
+
+func TestRunGetMissingProject(t *testing.T) {
+	cp := &mockCreateProject{}
+	gp := &mockGetProject{err: project.ErrNotFound}
+	app, out := newTestCLI(cp, gp)
+
+	code := app.Run([]string{"get-project", "--id", "n0t"})
+	if code != cli.SUCCESS {
+		t.Errorf("expected exit code 0 for success, got %d", code)
+	}
+
+	if out.Len() == 0 {
+		t.Error("expected project details to be written, got empty output")
+	}
+	if cp.calls != 0 {
+		t.Error("expected no other use case to be invoked")
+	}
+	if gp.calls != 1 {
+		t.Errorf("expected create project use case to be invoked exactly once, got %d", cp.calls)
+	}
+}
+
+func TestRunGetProject(t *testing.T) {
+	cp := &mockCreateProject{}
+	gp := &mockGetProject{result: query.GetProjectResult{ID: "p-123", Name: "Test"}}
+	app, out := newTestCLI(cp, gp)
+
+	code := app.Run([]string{"get-project", "--id", "p-123"})
+	if code != cli.SUCCESS {
+		t.Errorf("expected exit code 0 for success, got %d", code)
+	}
+
+	if out.Len() == 0 {
+		t.Error("expected project details to be written, got empty output")
+	}
+	if cp.calls != 0 {
+		t.Error("expected no other use case to be invoked")
+	}
+	if gp.calls != 1 {
+		t.Errorf("expected create project use case to be invoked exactly once, got %d", cp.calls)
+	}
+}

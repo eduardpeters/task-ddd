@@ -38,13 +38,15 @@ func New(cp ProjectCreator, gp ProjectGetter, out io.Writer) *CLI {
 
 func (c *CLI) Run(args []string) int {
 	if len(args) == 0 {
-		c.writeOutput("Usage: [create-project] [flags]\n")
+		c.writeOutput("Usage: [create-project|get-project] [flags]\n")
 		return USER_ERROR
 	}
 
 	switch args[0] {
 	case "create-project":
 		return c.runCreateProject(args[1:])
+	case "get-project":
+		return c.runGetProject(args[1:])
 	default:
 		c.writeOutput(fmt.Sprintf("unknown command: %q\n", args[0]))
 		return USER_ERROR
@@ -70,14 +72,43 @@ func (c *CLI) runCreateProject(args []string) int {
 	result, err := c.createProject.Execute(context.Background(), request)
 	if err != nil {
 		if errors.Is(err, project.ErrAlreadyExists) {
-			c.writeOutput(fmt.Sprintf("A project with id %q already exists", *id))
+			c.writeOutput(fmt.Sprintf("A project with id %q already exists\n", *id))
 			return USER_ERROR
 		}
-		c.writeOutput(fmt.Sprintf("Unknown error: %v", err))
+		c.writeOutput(fmt.Sprintf("Unknown error: %v\n", err))
 		return RUNTIME_ERROR
 	}
 
 	c.writeOutput(fmt.Sprintf("Created project:\nID: %s\nName: %s\n", result.ID, request.Name))
+	return SUCCESS
+}
+
+func (c *CLI) runGetProject(args []string) int {
+	fs := flag.NewFlagSet("get-project", flag.ContinueOnError)
+	fs.SetOutput(c.out)
+	id := fs.String("id", "", "project id")
+
+	if err := fs.Parse(args); err != nil {
+		return USER_ERROR
+	}
+
+	if *id == "" {
+		c.writeOutput("--id is required\n")
+		return USER_ERROR
+	}
+
+	request := query.GetProjectRequest{ProjectID: *id}
+	result, err := c.getProject.Execute(context.Background(), request)
+	if err != nil {
+		if errors.Is(err, project.ErrNotFound) {
+			c.writeOutput(fmt.Sprintf("A project with id %q does not exist\n", *id))
+			return SUCCESS
+		}
+		c.writeOutput(fmt.Sprintf("Unknown error: %v\n", err))
+		return RUNTIME_ERROR
+	}
+
+	c.writeOutput(fmt.Sprintf("Created project:\nID: %s\nName: %s\nArchived: %v\n", result.ID, result.Name, result.Archived))
 	return SUCCESS
 }
 
