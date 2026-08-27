@@ -41,3 +41,7 @@ func (p *Project) Name() string {
 func (p *Project) IsArchived() bool {
 	return p.archived
 }
+
+func (p *Project) Archive() {
+	p.archived = true
+}
