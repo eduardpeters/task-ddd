@@ -11,15 +11,11 @@ import (
 
 func TestArchiveProject(t *testing.T) {
 	repository := memory.NewProjectRepository()
-	createCmd := command.NewCreateProject(repository)
 	createRequest := command.CreateProjectRequest{"p-123", "Test"}
-	_, err := createCmd.Execute(t.Context(), createRequest)
-	if err != nil {
-		t.Fatalf("unexpected error: %s", err)
-	}
+	created := ensureCreateProject(t, repository, createRequest)
 
 	archiveCmd := command.NewArchiveProject(repository)
-	archiveRequest := command.ArchiveProjectRequest{"p-123"}
+	archiveRequest := command.ArchiveProjectRequest{created.ID}
 	p, err := archiveCmd.Execute(t.Context(), archiveRequest)
 	if err != nil {
 		t.Fatalf("unexpected error: %s", err)
@@ -37,16 +33,12 @@ func TestArchiveProject(t *testing.T) {
 
 func TestArchiveArchivedProject(t *testing.T) {
 	repository := memory.NewProjectRepository()
-	createCmd := command.NewCreateProject(repository)
 	createRequest := command.CreateProjectRequest{"p-123", "Test"}
-	_, err := createCmd.Execute(t.Context(), createRequest)
-	if err != nil {
-		t.Fatalf("unexpected error: %s", err)
-	}
+	created := ensureCreateProject(t, repository, createRequest)
 
 	archiveCmd := command.NewArchiveProject(repository)
-	archiveRequest := command.ArchiveProjectRequest{"p-123"}
-	_, err = archiveCmd.Execute(t.Context(), archiveRequest)
+	archiveRequest := command.ArchiveProjectRequest{created.ID}
+	_, err := archiveCmd.Execute(t.Context(), archiveRequest)
 	if err != nil {
 		t.Fatalf("unexpected error: %s", err)
 	}
@@ -76,4 +68,13 @@ func TestArchiveMissingProject(t *testing.T) {
 	if !errors.Is(err, project.ErrNotFound) {
 		t.Fatalf("expected %v, got %v", project.ErrNotFound, err)
 	}
+}
+
+func ensureCreateProject(t testing.TB, repository project.Repository, request command.CreateProjectRequest) command.CreateProjectResult {
+	cmd := command.NewCreateProject(repository)
+	p, err := cmd.Execute(t.Context(), request)
+	if err != nil {
+		t.Fatalf("unexpected error: %s", err)
+	}
+	return p
 }
