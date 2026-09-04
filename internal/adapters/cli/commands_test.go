@@ -254,13 +254,38 @@ func TestRunArchiveMissingProject(t *testing.T) {
 	cp := &mockCreateProject{}
 	gp := &mockGetProject{}
 	ap := &mockArchiveProject{err: project.ErrNotFound}
-	app, _ := newTestCLI(cp, gp, ap)
+	app, out := newTestCLI(cp, gp, ap)
 
 	code := app.Run([]string{"archive-project", "--id", "n0t"})
 	if code != cli.USER_ERROR {
 		t.Errorf("expected exit code 2 for requesting invalid project to archive, got %d", code)
 	}
 
+	if out.Len() == 0 {
+		t.Error("expected project details to be written, got empty output")
+	}
+	if cp.calls != 0 || gp.calls != 0 {
+		t.Error("expected no other use case to be invoked")
+	}
+	if ap.calls != 1 {
+		t.Errorf("expected archive project use case to be invoked exactly once, got %d", cp.calls)
+	}
+}
+
+func TestRunArchiveProject(t *testing.T) {
+	cp := &mockCreateProject{}
+	gp := &mockGetProject{}
+	ap := &mockArchiveProject{result: command.ArchiveProjectResult{ID: "p-123", Name: "Test", Archived: true}}
+	app, out := newTestCLI(cp, gp, ap)
+
+	code := app.Run([]string{"archive-project", "--id", "p-123"})
+	if code != cli.SUCCESS {
+		t.Errorf("expected exit code 0 for success, got %d", code)
+	}
+
+	if out.Len() == 0 {
+		t.Error("expected project details to be written, got empty output")
+	}
 	if cp.calls != 0 || gp.calls != 0 {
 		t.Error("expected no other use case to be invoked")
 	}

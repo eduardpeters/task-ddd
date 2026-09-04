@@ -43,7 +43,7 @@ func New(cp ProjectCreator, gp ProjectGetter, ap ProjectArchiver, out io.Writer)
 
 func (c *CLI) Run(args []string) int {
 	if len(args) == 0 {
-		c.writeOutput("Usage: [create-project|get-project] [flags]\n")
+		c.writeOutput("Usage: [create-project|get-project|archive-project] [flags]\n")
 		return USER_ERROR
 	}
 
@@ -52,6 +52,8 @@ func (c *CLI) Run(args []string) int {
 		return c.runCreateProject(args[1:])
 	case "get-project":
 		return c.runGetProject(args[1:])
+	case "archive-project":
+		return c.runArchiveProject(args[1:])
 	default:
 		c.writeOutput(fmt.Sprintf("unknown command: %q\n", args[0]))
 		return USER_ERROR
@@ -114,6 +116,35 @@ func (c *CLI) runGetProject(args []string) int {
 	}
 
 	c.writeOutput(fmt.Sprintf("Created project:\nID: %s\nName: %s\nArchived: %v\n", result.ID, result.Name, result.Archived))
+	return SUCCESS
+}
+
+func (c *CLI) runArchiveProject(args []string) int {
+	fs := flag.NewFlagSet("archive-project", flag.ContinueOnError)
+	fs.SetOutput(c.out)
+	id := fs.String("id", "", "project id")
+
+	if err := fs.Parse(args); err != nil {
+		return USER_ERROR
+	}
+
+	if *id == "" {
+		c.writeOutput("--id is required\n")
+		return USER_ERROR
+	}
+
+	request := command.ArchiveProjectRequest{ProjectID: *id}
+	result, err := c.archiveProject.Execute(context.Background(), request)
+	if err != nil {
+		if errors.Is(err, project.ErrNotFound) {
+			c.writeOutput(fmt.Sprintf("A project with id %q does not exist\n", *id))
+			return USER_ERROR
+		}
+		c.writeOutput(fmt.Sprintf("Unknown error: %v\n", err))
+		return RUNTIME_ERROR
+	}
+
+	c.writeOutput(fmt.Sprintf("Archived project:\nID: %s\nName: %s\nArchived: %v\n", result.ID, result.Name, result.Archived))
 	return SUCCESS
 }
 
