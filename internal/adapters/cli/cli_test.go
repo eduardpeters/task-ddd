@@ -52,7 +52,7 @@ func (f *mockArchiveProject) Execute(ctx context.Context, request command.Archiv
 
 func newTestCLI(cp *mockCreateProject, gp *mockGetProject, ap *mockArchiveProject) (*cli.CLI, *bytes.Buffer) {
 	var buf bytes.Buffer
-	app := cli.New(cp, gp, ap, &buf)
+	app := cli.New(&buf, cli.NewCreateProjectCommand(cp), cli.NewGetProjectCommand(gp), cli.NewArchiveProjectCommand(ap))
 	return app, &buf
 }
 
