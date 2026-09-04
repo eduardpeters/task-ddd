@@ -195,8 +195,8 @@ func TestRunGetMissingProject(t *testing.T) {
 	app, out := newTestCLI(cp, gp, ap)
 
 	code := app.Run([]string{"get-project", "--id", "n0t"})
-	if code != cli.SUCCESS {
-		t.Errorf("expected exit code 0 for success, got %d", code)
+	if code != cli.USER_ERROR {
+		t.Errorf("expected exit code 2 for incorrect id, got %d", code)
 	}
 
 	if out.Len() == 0 {

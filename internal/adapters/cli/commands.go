@@ -109,7 +109,7 @@ func (c *CLI) runGetProject(args []string) int {
 	if err != nil {
 		if errors.Is(err, project.ErrNotFound) {
 			c.writeOutput(fmt.Sprintf("A project with id %q does not exist\n", *id))
-			return SUCCESS
+			return USER_ERROR
 		}
 		c.writeOutput(fmt.Sprintf("Unknown error: %v\n", err))
 		return RUNTIME_ERROR
