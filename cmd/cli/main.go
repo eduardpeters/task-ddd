@@ -12,7 +12,8 @@ import (
 func main() {
 	repo := memory.NewProjectRepository()
 	createProject := command.NewCreateProject(repo)
+	archiveProject := command.NewArchiveProject(repo)
 	getProject := query.NewGetProject(repo)
-	app := cli.New(createProject, getProject, os.Stdout)
+	app := cli.New(createProject, getProject, archiveProject, os.Stdout)
 	os.Exit(app.Run(os.Args[1:]))
 }

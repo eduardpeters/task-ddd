@@ -26,14 +26,19 @@ type ProjectGetter interface {
 	Execute(ctx context.Context, request query.GetProjectRequest) (query.GetProjectResult, error)
 }
 
-type CLI struct {
-	createProject ProjectCreator
-	getProject    ProjectGetter
-	out           io.Writer
+type ProjectArchiver interface {
+	Execute(ctx context.Context, request command.ArchiveProjectRequest) (command.ArchiveProjectResult, error)
 }
 
-func New(cp ProjectCreator, gp ProjectGetter, out io.Writer) *CLI {
-	return &CLI{cp, gp, out}
+type CLI struct {
+	createProject  ProjectCreator
+	getProject     ProjectGetter
+	archiveProject ProjectArchiver
+	out            io.Writer
+}
+
+func New(cp ProjectCreator, gp ProjectGetter, ap ProjectArchiver, out io.Writer) *CLI {
+	return &CLI{cp, gp, ap, out}
 }
 
 func (c *CLI) Run(args []string) int {
