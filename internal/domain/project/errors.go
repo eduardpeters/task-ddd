@@ -2,6 +2,8 @@ package project
 
 import "errors"
 
+var ErrMissingValue = errors.New("field cannot be empty")
+
 var ErrNotFound = errors.New("project not found")
 var ErrAlreadyExists = errors.New("project already exists")
 var ErrProjectArchived = errors.New("project is archived")
