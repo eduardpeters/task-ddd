@@ -11,6 +11,9 @@ type Project struct {
 	id       ID
 	name     string
 	archived bool
+
+	tasks      map[TaskID]*Task
+	nextTaskID TaskID
 }
 
 func New(id ID, name string) (*Project, error) {
@@ -44,4 +47,24 @@ func (p *Project) IsArchived() bool {
 
 func (p *Project) Archive() {
 	p.archived = true
+}
+
+func (p *Project) AddTask(name string) (TaskID, error) {
+	return 0, nil
+}
+
+func (p *Project) StartTask(id TaskID) (TaskView, error) {
+	return TaskView{}, nil
+}
+
+func (p *Project) CompleteTask(id TaskID) (TaskView, error) {
+	return TaskView{}, nil
+}
+
+func (p *Project) CancelTask(id TaskID) (TaskView, error) {
+	return TaskView{}, nil
+}
+
+func (p *Project) Tasks() []TaskView {
+	return []TaskView{}
 }
