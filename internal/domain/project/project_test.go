@@ -26,6 +26,7 @@ func TestNewProject(t *testing.T) {
 				if !errors.Is(err, tt.wantErr) {
 					t.Fatalf("unexpected error: %v", err)
 				}
+				return
 			}
 
 			if p.ID() != tt.inputID {

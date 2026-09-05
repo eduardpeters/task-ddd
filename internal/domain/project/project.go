@@ -1,7 +1,7 @@
 package project
 
 import (
-	"errors"
+	"fmt"
 	"strings"
 )
 
@@ -20,11 +20,11 @@ func New(id ID, name string) (*Project, error) {
 	name = strings.TrimSpace(name)
 
 	if id == "" {
-		return nil, errors.New("project ID cannot be empty")
+		return nil, fmt.Errorf("project ID cannot be empty: %w", ErrMissingValue)
 	}
 
 	if name == "" {
-		return nil, errors.New("project name cannot be empty")
+		return nil, fmt.Errorf("project name cannot be empty: %w", ErrMissingValue)
 	}
 
 	return &Project{
