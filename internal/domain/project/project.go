@@ -2,6 +2,8 @@ package project
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -28,8 +30,11 @@ func New(id ID, name string) (*Project, error) {
 	}
 
 	return &Project{
-		id:   id,
-		name: name,
+		id:         id,
+		name:       name,
+		archived:   false,
+		tasks:      make(map[TaskID]*Task),
+		nextTaskID: 1,
 	}, nil
 }
 
@@ -49,8 +54,11 @@ func (p *Project) Archive() {
 	p.archived = true
 }
 
-func (p *Project) AddTask(name string) (TaskID, error) {
-	return 0, nil
+func (p *Project) AddTask(title string) (TaskID, error) {
+	t := newTask(p.nextTaskID, title)
+	p.tasks[t.id] = t
+	p.nextTaskID++
+	return t.id, nil
 }
 
 func (p *Project) StartTask(id TaskID) (TaskView, error) {
@@ -66,5 +74,10 @@ func (p *Project) CancelTask(id TaskID) (TaskView, error) {
 }
 
 func (p *Project) Tasks() []TaskView {
-	return []TaskView{}
+	tasks := slices.Collect(maps.Values(p.tasks))
+	views := make([]TaskView, len(tasks))
+	for i, t := range tasks {
+		views[i] = TaskView{t.id, t.title, t.status}
+	}
+	return views
 }

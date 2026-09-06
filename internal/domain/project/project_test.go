@@ -35,6 +35,48 @@ func TestNewProject(t *testing.T) {
 			if p.Name() != tt.inputName {
 				t.Errorf("incorrect project name: wanted %q got %q", tt.inputName, p.Name())
 			}
+			if p.IsArchived() {
+				t.Errorf("incorrect archive stated, wanted %v for %v", true, p.IsArchived())
+			}
 		})
 	}
+}
+
+func TestTasksEmpty(t *testing.T) {
+	p := ensureNewProject(t, "p-123", "Test")
+	tasks := p.Tasks()
+	if len(tasks) != 0 {
+		t.Errorf("unexpected tasks in empty project: wanted %d, got %d", 0, len(tasks))
+	}
+}
+
+func TestAddTask(t *testing.T) {
+	p := ensureNewProject(t, "p-123", "Test")
+	taskTitle := "task"
+	task, err := p.AddTask(taskTitle)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	tasks := p.Tasks()
+	if len(tasks) != 1 {
+		t.Fatalf("incorrect task count on project: wanted %d, got %d", 1, len(tasks))
+	}
+	if task != tasks[0].ID {
+		t.Errorf("incorrect recorded ID: wanted %d got %d", task, tasks[0].ID)
+	}
+	if tasks[0].Title != taskTitle {
+		t.Errorf("incorrect recorded title: wanted %q got %q", taskTitle, tasks[0].Title)
+	}
+	if tasks[0].Status != StatusPending {
+		t.Errorf("incorrect recorded status: wanted %q got %q", StatusPending, tasks[0].Status)
+	}
+}
+
+func ensureNewProject(t testing.TB, id ID, name string) *Project {
+	t.Helper()
+	p, err := New(id, name)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	return p
 }
