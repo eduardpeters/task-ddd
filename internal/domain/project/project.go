@@ -55,6 +55,12 @@ func (p *Project) Archive() {
 }
 
 func (p *Project) AddTask(title string) (TaskID, error) {
+	title = strings.TrimSpace(title)
+
+	if title == "" {
+		return 0, fmt.Errorf("task title cannot be empty: %w", ErrMissingValue)
+	}
+
 	t := newTask(p.nextTaskID, title)
 	p.tasks[t.id] = t
 	p.nextTaskID++

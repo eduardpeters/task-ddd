@@ -2,6 +2,7 @@ package project
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -50,26 +51,57 @@ func TestTasksEmpty(t *testing.T) {
 	}
 }
 
+var newTaskTests = []struct {
+	name    string
+	titles  []string
+	wantErr error
+}{
+	{"new task", []string{"task"}, nil},
+	{"new task trimmed title", []string{" task "}, nil},
+	{"new task empty title", []string{""}, ErrMissingValue},
+	{"new task only whitespace", []string{"  "}, ErrMissingValue},
+}
+
 func TestAddTask(t *testing.T) {
-	p := ensureNewProject(t, "p-123", "Test")
-	taskTitle := "task"
-	task, err := p.AddTask(taskTitle)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	for _, tt := range newTaskTests {
+		t.Run(tt.name, func(t *testing.T) {
+			p := ensureNewProject(t, "p-123", "Test")
+			titleMap := map[string]TaskID{}
+			for _, title := range tt.titles {
+				id, err := p.AddTask(title)
+				if err != nil {
+					if !errors.Is(err, tt.wantErr) {
+						t.Fatalf("unexpected error: %v", err)
+					}
+					return
+				}
+				if tt.wantErr != nil {
+					t.Fatalf("expected error: %v", err)
+				}
+				titleMap[strings.TrimSpace(title)] = id
+			}
+
+			tasks := p.Tasks()
+			if len(tasks) != len(tt.titles) {
+				t.Fatalf("incorrect task count on project: wanted %d, got %d", len(tt.titles), len(tasks))
+			}
+			for _, got := range tasks {
+				recordedID, ok := titleMap[got.Title]
+				if !ok {
+					t.Fatalf("task %q was not added", got.Title)
+				}
+				if recordedID != got.ID {
+					t.Errorf("incorrect recorded ID: wanted %d got %d", recordedID, got.ID)
+				}
+				if got.Status != StatusPending {
+					t.Errorf("incorrect recorded status: wanted %q got %q", StatusPending, got.Status)
+				}
+			}
+
+		})
+
 	}
-	tasks := p.Tasks()
-	if len(tasks) != 1 {
-		t.Fatalf("incorrect task count on project: wanted %d, got %d", 1, len(tasks))
-	}
-	if task != tasks[0].ID {
-		t.Errorf("incorrect recorded ID: wanted %d got %d", task, tasks[0].ID)
-	}
-	if tasks[0].Title != taskTitle {
-		t.Errorf("incorrect recorded title: wanted %q got %q", taskTitle, tasks[0].Title)
-	}
-	if tasks[0].Status != StatusPending {
-		t.Errorf("incorrect recorded status: wanted %q got %q", StatusPending, tasks[0].Status)
-	}
+
 }
 
 func ensureNewProject(t testing.TB, id ID, name string) *Project {
